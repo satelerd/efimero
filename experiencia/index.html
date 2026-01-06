@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EFÍMERO — Una meditación sobre la impermanencia</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+    <!-- PANTALLA DE INICIO -->
+    <div id="inicio" class="pantalla activa">
+        <div class="contenedor-central">
+            <h1 class="titulo-principal">EFÍMERO</h1>
+            <p class="subtitulo">Una meditación sobre la impermanencia</p>
+            <div class="instrucciones-inicio">
+                <p>Lo que vas a experimentar no se puede guardar.</p>
+                <p>No intentes capturarlo.</p>
+                <p>Solo observa.</p>
+            </div>
+            <button id="btn-comenzar" class="boton-principal">Comenzar</button>
+            <p class="nota-tiempo">Duración aproximada: 3-5 minutos</p>
+        </div>
+    </div>
+
+    <!-- PANTALLA DE RESPIRACIÓN -->
+    <div id="respiracion" class="pantalla">
+        <div class="contenedor-central">
+            <div id="circulo-respiracion" class="circulo"></div>
+            <p id="instruccion-respiracion" class="instruccion">Respira con el círculo</p>
+            <p class="contador-respiracion">
+                <span id="ciclos-restantes">3</span> ciclos restantes
+            </p>
+        </div>
+    </div>
+
+    <!-- PANTALLA DE GENERACIÓN -->
+    <div id="generacion" class="pantalla">
+        <canvas id="canvas-arte"></canvas>
+        <div class="overlay-texto">
+            <p id="texto-generativo" class="texto-efimero"></p>
+        </div>
+        <div class="barra-tiempo">
+            <div id="progreso-tiempo" class="progreso"></div>
+        </div>
+    </div>
+
+    <!-- PANTALLA DE FRAGMENTOS -->
+    <div id="fragmentos" class="pantalla">
+        <div class="contenedor-fragmento">
+            <p id="fragmento-texto" class="fragmento"></p>
+            <div class="fragmento-meta">
+                <span id="fragmento-numero"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA DE DESPEDIDA -->
+    <div id="despedida" class="pantalla">
+        <div class="contenedor-central">
+            <div class="punto-final">·</div>
+            <p class="mensaje-despedida" id="mensaje-despedida"></p>
+            <div class="punto-final">·</div>
+            <button id="btn-reiniciar" class="boton-secundario">Experimentar de nuevo</button>
+            <p class="nota-final">Cada vez será diferente. Como todo.</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

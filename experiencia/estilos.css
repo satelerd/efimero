@@ -1,0 +1,354 @@
+/*
+ * E S T I L O S   E F Í M E R O S
+ *
+ * CSS que existe para desaparecer.
+ * Diseñado para ser olvidado.
+ */
+
+/* ═══════════════════════════════════════════════════════════════════
+   RESET Y BASE
+   ═══════════════════════════════════════════════════════════════════ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    font-family: 'Courier New', Courier, monospace;
+    background: #0a0a0a;
+    color: #e0e0e0;
+    line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PANTALLAS
+   ═══════════════════════════════════════════════════════════════════ */
+
+.pantalla {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1.5s ease, visibility 1.5s ease;
+    background: #0a0a0a;
+}
+
+.pantalla.activa {
+    opacity: 1;
+    visibility: visible;
+}
+
+.contenedor-central {
+    text-align: center;
+    max-width: 600px;
+    padding: 2rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PANTALLA DE INICIO
+   ═══════════════════════════════════════════════════════════════════ */
+
+.titulo-principal {
+    font-size: 4rem;
+    font-weight: 100;
+    letter-spacing: 2rem;
+    margin-bottom: 1rem;
+    animation: aparecer 2s ease-out;
+}
+
+.subtitulo {
+    font-size: 1rem;
+    color: #666;
+    margin-bottom: 3rem;
+    font-style: italic;
+}
+
+.instrucciones-inicio {
+    margin-bottom: 3rem;
+}
+
+.instrucciones-inicio p {
+    margin-bottom: 0.5rem;
+    color: #888;
+    font-size: 0.9rem;
+}
+
+.boton-principal {
+    background: transparent;
+    border: 1px solid #444;
+    color: #e0e0e0;
+    padding: 1rem 3rem;
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.2rem;
+}
+
+.boton-principal:hover {
+    border-color: #888;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.boton-secundario {
+    background: transparent;
+    border: 1px solid #333;
+    color: #666;
+    padding: 0.75rem 2rem;
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 2rem;
+}
+
+.boton-secundario:hover {
+    border-color: #555;
+    color: #888;
+}
+
+.nota-tiempo {
+    margin-top: 2rem;
+    font-size: 0.8rem;
+    color: #444;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PANTALLA DE RESPIRACIÓN
+   ═══════════════════════════════════════════════════════════════════ */
+
+.circulo {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 1px solid #444;
+    margin: 0 auto 2rem;
+    transition: transform 4s ease-in-out, border-color 4s ease-in-out;
+}
+
+.circulo.expandir {
+    transform: scale(2.5);
+    border-color: #666;
+}
+
+.instruccion {
+    font-size: 1.2rem;
+    color: #666;
+    margin-bottom: 1rem;
+    min-height: 2rem;
+}
+
+.contador-respiracion {
+    font-size: 0.9rem;
+    color: #444;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PANTALLA DE GENERACIÓN
+   ═══════════════════════════════════════════════════════════════════ */
+
+#canvas-arte {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.overlay-texto {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 10;
+    max-width: 80%;
+}
+
+.texto-efimero {
+    font-size: 1.5rem;
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+    line-height: 1.8;
+    animation: pulso 4s ease-in-out infinite;
+}
+
+.barra-tiempo {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: #222;
+}
+
+.progreso {
+    height: 100%;
+    background: linear-gradient(90deg, #333, #555);
+    width: 0%;
+    transition: width 0.1s linear;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PANTALLA DE FRAGMENTOS
+   ═══════════════════════════════════════════════════════════════════ */
+
+.contenedor-fragmento {
+    max-width: 700px;
+    padding: 3rem;
+    text-align: center;
+}
+
+.fragmento {
+    font-size: 1.3rem;
+    line-height: 2;
+    color: #ccc;
+    white-space: pre-line;
+    animation: aparecer 1s ease-out;
+}
+
+.fragmento-meta {
+    margin-top: 3rem;
+    font-size: 0.8rem;
+    color: #444;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PANTALLA DE DESPEDIDA
+   ═══════════════════════════════════════════════════════════════════ */
+
+.punto-final {
+    font-size: 2rem;
+    color: #444;
+    margin: 1rem 0;
+}
+
+.mensaje-despedida {
+    font-size: 1.2rem;
+    color: #888;
+    margin: 2rem 0;
+    line-height: 2;
+    animation: aparecer 2s ease-out;
+}
+
+.nota-final {
+    margin-top: 2rem;
+    font-size: 0.8rem;
+    color: #333;
+    font-style: italic;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ANIMACIONES
+   ═══════════════════════════════════════════════════════════════════ */
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulso {
+    0%, 100% {
+        opacity: 0.8;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes desvanecerTexto {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PARTÍCULAS (para el canvas)
+   ═══════════════════════════════════════════════════════════════════ */
+
+.particula {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+    .titulo-principal {
+        font-size: 2.5rem;
+        letter-spacing: 1rem;
+    }
+
+    .texto-efimero {
+        font-size: 1.2rem;
+    }
+
+    .fragmento {
+        font-size: 1.1rem;
+    }
+
+    .contenedor-fragmento {
+        padding: 1.5rem;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TRANSICIONES ESPECIALES
+   ═══════════════════════════════════════════════════════════════════ */
+
+.fade-out {
+    animation: desvanecerTexto 1s ease-out forwards;
+}
+
+.fade-in {
+    animation: aparecer 1s ease-out forwards;
+}
+
+/* Cursor personalizado (sutil) */
+body {
+    cursor: default;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* Selección de texto */
+::selection {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+/* Scrollbar oculto pero funcional */
+::-webkit-scrollbar {
+    width: 0;
+    background: transparent;
+}

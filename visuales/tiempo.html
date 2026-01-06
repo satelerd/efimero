@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tiempo — Efímero</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a0a;
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+            color: #fff;
+        }
+
+        .contenedor {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            position: relative;
+        }
+
+        .reloj {
+            font-size: 8rem;
+            font-weight: 100;
+            letter-spacing: 0.5rem;
+            color: rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .reloj::after {
+            content: attr(data-tiempo);
+            position: absolute;
+            top: 0;
+            left: 0;
+            color: rgba(255, 255, 255, 0.8);
+            clip-path: inset(0 0 0 0);
+            animation: revelar 1s ease-in-out infinite;
+        }
+
+        @keyframes revelar {
+            0%, 100% { clip-path: inset(0 100% 0 0); }
+            50% { clip-path: inset(0 0 0 0); }
+        }
+
+        .mensaje {
+            margin-top: 3rem;
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.3);
+            text-align: center;
+            max-width: 600px;
+            line-height: 2;
+        }
+
+        .segundos-vividos {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .particula-tiempo {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: caer linear forwards;
+        }
+
+        @keyframes caer {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) scale(0);
+            }
+        }
+
+        .linea-tiempo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg,
+                transparent 0%,
+                rgba(255,255,255,0.3) 50%,
+                transparent 100%
+            );
+            animation: mover-linea 60s linear infinite;
+        }
+
+        @keyframes mover-linea {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+    </style>
+</head>
+<body>
+    <div class="linea-tiempo"></div>
+
+    <div class="contenedor">
+        <div class="reloj" id="reloj" data-tiempo="00:00:00">00:00:00</div>
+
+        <div class="mensaje" id="mensaje">
+            Este segundo ya pasó.<br>
+            Y este.<br>
+            Y este.
+        </div>
+    </div>
+
+    <div class="segundos-vividos">
+        Has estado aquí <span id="contador">0</span> segundos.
+        <br>
+        Nunca los recuperarás.
+        <br>
+        Pero tampoco los perdiste.
+    </div>
+
+    <script>
+        /**
+         * T I E M P O
+         *
+         * Una visualización del paso del tiempo.
+         * Cada segundo que ves es un segundo que viviste.
+         * Cada segundo que pasó es un segundo que no volverá.
+         * Pero también es un segundo que existió.
+         * Y eso es más de lo que la mayoría de los segundos pueden decir.
+         */
+
+        const reloj = document.getElementById('reloj');
+        const mensaje = document.getElementById('mensaje');
+        const contador = document.getElementById('contador');
+
+        let segundosEnPagina = 0;
+        const inicio = Date.now();
+
+        const mensajes = [
+            "Este segundo ya pasó.\nY este.\nY este.",
+            "El tiempo no espera.\nPero tampoco corre.\nSimplemente es.",
+            "Cada momento es el único momento.\nNo hay otro.",
+            "El pasado no existe.\nEl futuro tampoco.\nSolo esto.",
+            "¿Cuántos segundos tienes?\nNo lo sabes.\nNadie lo sabe.",
+            "Este instante es irrepetible.\nComo todos los instantes.",
+            "El reloj no mide el tiempo.\nMide nuestra ilusión de controlarlo.",
+            "Respira.\nEste segundo es para respirar.",
+            "¿Qué harás con este segundo?\n¿Y con el siguiente?",
+            "El tiempo es el regalo más extraño.\nNo puedes guardarlo.\nSolo gastarlo.",
+            "Estás envejeciendo mientras lees esto.\nPero también estás viviendo.",
+            "Un segundo puede contener infinito.\nSi sabes cómo mirarlo.",
+        ];
+
+        let mensajeActual = 0;
+
+        function actualizarReloj() {
+            const ahora = new Date();
+            const horas = String(ahora.getHours()).padStart(2, '0');
+            const minutos = String(ahora.getMinutes()).padStart(2, '0');
+            const segundos = String(ahora.getSeconds()).padStart(2, '0');
+            const tiempo = `${horas}:${minutos}:${segundos}`;
+
+            reloj.textContent = tiempo;
+            reloj.setAttribute('data-tiempo', tiempo);
+
+            // Crear partícula que cae
+            crearParticulaTiempo();
+        }
+
+        function actualizarContador() {
+            segundosEnPagina = Math.floor((Date.now() - inicio) / 1000);
+            contador.textContent = segundosEnPagina;
+        }
+
+        function actualizarMensaje() {
+            mensaje.style.opacity = 0;
+
+            setTimeout(() => {
+                mensajeActual = (mensajeActual + 1) % mensajes.length;
+                mensaje.innerHTML = mensajes[mensajeActual].replace(/\n/g, '<br>');
+                mensaje.style.opacity = 1;
+            }, 500);
+        }
+
+        function crearParticulaTiempo() {
+            const particula = document.createElement('div');
+            particula.className = 'particula-tiempo';
+            particula.style.left = `${Math.random() * 100}vw`;
+            particula.style.top = '0';
+            particula.style.animationDuration = `${3 + Math.random() * 5}s`;
+
+            document.body.appendChild(particula);
+
+            // Eliminar después de la animación
+            setTimeout(() => {
+                particula.remove();
+            }, 8000);
+        }
+
+        // Iniciar actualizaciones
+        setInterval(actualizarReloj, 1000);
+        setInterval(actualizarContador, 1000);
+        setInterval(actualizarMensaje, 8000);
+
+        // Primera actualización inmediata
+        actualizarReloj();
+
+        // Agregar transición suave al mensaje
+        mensaje.style.transition = 'opacity 0.5s ease';
+
+        // Mensaje en consola
+        console.log(`
+        ════════════════════════════════════════════════════════════
+
+        El tiempo es la cosa más democrática.
+        Todos tenemos el mismo: un segundo a la vez.
+        No podemos ahorrar los que no usamos.
+        No podemos pedir prestados los que no tenemos.
+
+        Solo podemos vivirlos.
+        Uno.
+        Por.
+        Uno.
+
+        Este segundo ya pasó.
+        Pero lo viviste.
+        Y eso es todo lo que se puede hacer con un segundo.
+
+        ════════════════════════════════════════════════════════════
+        `);
+    </script>
+</body>
+</html>

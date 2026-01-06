@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partículas — Efímero</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a0a;
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+        }
+        canvas { display: block; }
+        .stats {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 0.8rem;
+            text-align: right;
+        }
+        .poema {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            max-width: 400px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="stats">
+        <div>Partículas vivas: <span id="vivas">0</span></div>
+        <div>Nacimientos: <span id="nacimientos">0</span></div>
+        <div>Muertes: <span id="muertes">0</span></div>
+    </div>
+    <div class="poema">
+        Cada punto de luz<br>
+        nace sin saber que morirá,<br>
+        vive sin saber que vive,<br>
+        muere sin saber que vivió.<br>
+        <br>
+        ¿Es eso triste?<br>
+        ¿O es la más perfecta inocencia?
+    </div>
+
+    <script>
+        /**
+         * P A R T Í C U L A S
+         *
+         * Un sistema de partículas que nacen, viven y mueren.
+         * Como todo lo demás.
+         */
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Elementos de estadísticas
+        const elVivas = document.getElementById('vivas');
+        const elNacimientos = document.getElementById('nacimientos');
+        const elMuertes = document.getElementById('muertes');
+
+        // Estadísticas
+        let totalNacimientos = 0;
+        let totalMuertes = 0;
+
+        // Ajustar tamaño
+        function ajustarTamano() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        ajustarTamano();
+        window.addEventListener('resize', ajustarTamano);
+
+        // Sistema de partículas
+        class Particula {
+            constructor(x, y) {
+                this.x = x || Math.random() * canvas.width;
+                this.y = y || Math.random() * canvas.height;
+
+                // Velocidad con tendencia hacia arriba (como el espíritu)
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = -Math.random() * 2 - 0.5;
+
+                // Vida
+                this.vida = 0;
+                this.maxVida = 100 + Math.random() * 200;
+
+                // Apariencia
+                this.radio = 1 + Math.random() * 2;
+                this.color = {
+                    h: 200 + Math.random() * 60, // azules y púrpuras
+                    s: 30 + Math.random() * 40,
+                    l: 50 + Math.random() * 30,
+                };
+
+                totalNacimientos++;
+            }
+
+            actualizar() {
+                // Movimiento
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Gravedad invertida (subimos, no bajamos)
+                this.vy -= 0.01;
+
+                // Fricción del aire
+                this.vx *= 0.99;
+                this.vy *= 0.99;
+
+                // Envejecer
+                this.vida++;
+
+                // ¿Sigue viva?
+                return this.vida < this.maxVida &&
+                       this.y > -50 &&
+                       this.x > -50 &&
+                       this.x < canvas.width + 50;
+            }
+
+            dibujar() {
+                const vidaNormalizada = this.vida / this.maxVida;
+
+                // La opacidad sube y luego baja (como la vida)
+                const opacidad = Math.sin(vidaNormalizada * Math.PI);
+
+                // El tamaño disminuye con la edad
+                const radioActual = this.radio * (1 - vidaNormalizada * 0.5);
+
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, radioActual, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${this.color.h}, ${this.color.s}%, ${this.color.l}%, ${opacidad})`;
+                ctx.fill();
+
+                // Brillo
+                if (opacidad > 0.5) {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, radioActual * 2, 0, Math.PI * 2);
+                    ctx.fillStyle = `hsla(${this.color.h}, ${this.color.s}%, ${this.color.l}%, ${opacidad * 0.2})`;
+                    ctx.fill();
+                }
+            }
+        }
+
+        // Array de partículas
+        let particulas = [];
+
+        // Crear partículas iniciales
+        for (let i = 0; i < 100; i++) {
+            particulas.push(new Particula());
+        }
+
+        // Loop de animación
+        function animar() {
+            // Fondo semi-transparente (crea estelas)
+            ctx.fillStyle = 'rgba(10, 10, 10, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Actualizar y dibujar partículas
+            const particulasVivas = [];
+
+            for (const p of particulas) {
+                if (p.actualizar()) {
+                    p.dibujar();
+                    particulasVivas.push(p);
+                } else {
+                    totalMuertes++;
+                }
+            }
+
+            particulas = particulasVivas;
+
+            // Crear nuevas partículas desde abajo
+            if (Math.random() < 0.3) {
+                particulas.push(new Particula(
+                    Math.random() * canvas.width,
+                    canvas.height + 10
+                ));
+            }
+
+            // Actualizar estadísticas
+            elVivas.textContent = particulas.length;
+            elNacimientos.textContent = totalNacimientos;
+            elMuertes.textContent = totalMuertes;
+
+            requestAnimationFrame(animar);
+        }
+
+        animar();
+
+        // Crear partículas donde hace clic el usuario
+        canvas.addEventListener('click', (e) => {
+            for (let i = 0; i < 20; i++) {
+                const p = new Particula(e.clientX, e.clientY);
+                p.vx = (Math.random() - 0.5) * 5;
+                p.vy = (Math.random() - 0.5) * 5;
+                particulas.push(p);
+            }
+        });
+
+        // Mensaje en consola
+        console.log(`
+        Las partículas nacen, suben, y desaparecen.
+        Como los pensamientos.
+        Como los días.
+        Como nosotros.
+
+        Haz clic para crear más.
+        O no hagas nada y observa.
+        Ambas cosas están bien.
+        `);
+    </script>
+</body>
+</html>

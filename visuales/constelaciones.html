@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constelaciones — Efímero</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #000;
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+            cursor: crosshair;
+        }
+        canvas { display: block; }
+        .instruccion {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 1rem;
+            text-align: center;
+            pointer-events: none;
+            transition: opacity 2s ease;
+        }
+        .instruccion.oculta {
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="instruccion" id="instruccion">
+        Mueve el cursor para crear constelaciones.<br>
+        <br>
+        Las conexiones que crees<br>
+        desaparecerán lentamente.<br>
+        <br>
+        Como todas las conexiones.
+    </div>
+
+    <script>
+        /**
+         * C O N S T E L A C I O N E S
+         *
+         * Crea patrones conectando puntos.
+         * Los patrones se desvanecen.
+         * Como los recuerdos.
+         * Como las relaciones.
+         * Como todo.
+         */
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const instruccion = document.getElementById('instruccion');
+
+        // Ajustar tamaño
+        function ajustarTamano() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        ajustarTamano();
+        window.addEventListener('resize', ajustarTamano);
+
+        // Estrellas de fondo
+        const estrellasFondo = [];
+        for (let i = 0; i < 200; i++) {
+            estrellasFondo.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                brillo: Math.random(),
+                parpadeo: Math.random() * 0.02 + 0.005,
+            });
+        }
+
+        // Puntos creados por el usuario
+        const puntos = [];
+        const maxPuntos = 50;
+        const distanciaConexion = 150;
+
+        // Posición del cursor
+        let cursorX = -100;
+        let cursorY = -100;
+
+        // Ocultar instrucción después de interacción
+        let haInteractuado = false;
+
+        canvas.addEventListener('mousemove', (e) => {
+            cursorX = e.clientX;
+            cursorY = e.clientY;
+
+            if (!haInteractuado) {
+                haInteractuado = true;
+                instruccion.classList.add('oculta');
+            }
+
+            // Crear punto en la posición del cursor (con probabilidad)
+            if (Math.random() < 0.1) {
+                puntos.push({
+                    x: cursorX + (Math.random() - 0.5) * 20,
+                    y: cursorY + (Math.random() - 0.5) * 20,
+                    vida: 255, // vida inicial
+                    radio: 2 + Math.random() * 2,
+                });
+            }
+        });
+
+        // Touch support
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            cursorX = touch.clientX;
+            cursorY = touch.clientY;
+
+            if (!haInteractuado) {
+                haInteractuado = true;
+                instruccion.classList.add('oculta');
+            }
+
+            if (Math.random() < 0.2) {
+                puntos.push({
+                    x: cursorX + (Math.random() - 0.5) * 20,
+                    y: cursorY + (Math.random() - 0.5) * 20,
+                    vida: 255,
+                    radio: 2 + Math.random() * 2,
+                });
+            }
+        }, { passive: false });
+
+        function animar() {
+            // Limpiar con fondo negro
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Dibujar estrellas de fondo
+            for (const estrella of estrellasFondo) {
+                estrella.brillo += estrella.parpadeo;
+                if (estrella.brillo > 1 || estrella.brillo < 0) {
+                    estrella.parpadeo *= -1;
+                }
+
+                ctx.beginPath();
+                ctx.arc(estrella.x, estrella.y, 1, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${estrella.brillo * 0.3})`;
+                ctx.fill();
+            }
+
+            // Actualizar puntos (envejecer)
+            for (let i = puntos.length - 1; i >= 0; i--) {
+                puntos[i].vida -= 0.5;
+                if (puntos[i].vida <= 0) {
+                    puntos.splice(i, 1);
+                }
+            }
+
+            // Limitar cantidad de puntos
+            while (puntos.length > maxPuntos) {
+                puntos.shift();
+            }
+
+            // Dibujar conexiones entre puntos cercanos
+            for (let i = 0; i < puntos.length; i++) {
+                for (let j = i + 1; j < puntos.length; j++) {
+                    const p1 = puntos[i];
+                    const p2 = puntos[j];
+                    const distancia = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+
+                    if (distancia < distanciaConexion) {
+                        const opacidad = Math.min(p1.vida, p2.vida) / 255;
+                        const intensidad = 1 - (distancia / distanciaConexion);
+
+                        ctx.beginPath();
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.strokeStyle = `rgba(100, 150, 255, ${opacidad * intensidad * 0.5})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // Dibujar puntos
+            for (const punto of puntos) {
+                const opacidad = punto.vida / 255;
+
+                // Brillo externo
+                ctx.beginPath();
+                ctx.arc(punto.x, punto.y, punto.radio * 3, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(100, 150, 255, ${opacidad * 0.1})`;
+                ctx.fill();
+
+                // Punto central
+                ctx.beginPath();
+                ctx.arc(punto.x, punto.y, punto.radio, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(200, 220, 255, ${opacidad})`;
+                ctx.fill();
+            }
+
+            // Dibujar cursor como estrella especial
+            ctx.beginPath();
+            ctx.arc(cursorX, cursorY, 4, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.fill();
+
+            // Brillo del cursor
+            ctx.beginPath();
+            ctx.arc(cursorX, cursorY, 15, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(100, 150, 255, 0.1)';
+            ctx.fill();
+
+            requestAnimationFrame(animar);
+        }
+
+        animar();
+
+        console.log(`
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+        Las constelaciones que dibujamos en el cielo
+        no existen realmente.
+        Son patrones que imponemos sobre el caos.
+        Conexiones que inventamos.
+        Historias que nos contamos.
+
+        ¿Eso las hace menos reales?
+        ¿O más humanas?
+
+        Las conexiones que creas aquí también se desvanecen.
+        Pero mientras existen, son reales.
+        Tan reales como cualquier constelación.
+
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        `);
+    </script>
+</body>
+</html>

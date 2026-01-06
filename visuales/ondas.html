@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ondas — Efímero</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #000;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        canvas {
+            display: block;
+        }
+        .texto-flotante {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.3);
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            text-align: center;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="texto-flotante">
+        Las ondas que ves nunca se repetirán exactamente.
+    </div>
+
+    <script>
+        /**
+         * O N D A S
+         *
+         * Ondas que interfieren entre sí.
+         * Como pensamientos que se cruzan.
+         * Como vidas que se tocan brevemente.
+         */
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Ajustar tamaño
+        function ajustarTamano() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        ajustarTamano();
+        window.addEventListener('resize', ajustarTamano);
+
+        // Parámetros de las ondas
+        const ondas = [];
+        const cantidadOndas = 5;
+
+        // Crear ondas con parámetros aleatorios
+        for (let i = 0; i < cantidadOndas; i++) {
+            ondas.push({
+                amplitud: 30 + Math.random() * 50,
+                frecuencia: 0.005 + Math.random() * 0.01,
+                fase: Math.random() * Math.PI * 2,
+                velocidad: 0.02 + Math.random() * 0.03,
+                color: `hsla(${200 + Math.random() * 40}, 50%, 50%, 0.3)`,
+                offsetY: (i - cantidadOndas / 2) * 50,
+            });
+        }
+
+        let tiempo = 0;
+
+        function dibujar() {
+            // Fondo con fade
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.03)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const centroY = canvas.height / 2;
+
+            // Dibujar cada onda
+            for (const onda of ondas) {
+                ctx.beginPath();
+                ctx.strokeStyle = onda.color;
+                ctx.lineWidth = 2;
+
+                for (let x = 0; x < canvas.width; x++) {
+                    const y = centroY +
+                        onda.offsetY +
+                        Math.sin(x * onda.frecuencia + tiempo * onda.velocidad + onda.fase) * onda.amplitud;
+
+                    if (x === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+
+                ctx.stroke();
+            }
+
+            // Dibujar interferencia (donde las ondas se cruzan)
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.02)';
+
+            for (let x = 0; x < canvas.width; x += 5) {
+                let sumaY = 0;
+
+                for (const onda of ondas) {
+                    sumaY += Math.sin(x * onda.frecuencia + tiempo * onda.velocidad + onda.fase) * onda.amplitud;
+                }
+
+                const y = centroY + sumaY / ondas.length;
+                const intensidad = Math.abs(sumaY) / (ondas.length * 50);
+
+                ctx.beginPath();
+                ctx.arc(x, y, 2 + intensidad * 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            tiempo++;
+            requestAnimationFrame(dibujar);
+        }
+
+        dibujar();
+
+        // Mensaje en consola para quien inspeccione
+        console.log(`
+        ╔═══════════════════════════════════════════════════════════╗
+        ║                                                           ║
+        ║  Encontraste la consola.                                  ║
+        ║                                                           ║
+        ║  Las ondas que ves son interferencia constructiva         ║
+        ║  y destructiva. Como las conversaciones.                  ║
+        ║  A veces nos amplificamos mutuamente.                     ║
+        ║  A veces nos cancelamos.                                  ║
+        ║  Ambas cosas son naturales.                               ║
+        ║                                                           ║
+        ╚═══════════════════════════════════════════════════════════╝
+        `);
+    </script>
+</body>
+</html>

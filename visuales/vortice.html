@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vórtice — Efímero</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #000;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        canvas {
+            display: block;
+        }
+        .texto {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.2);
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            text-align: center;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="texto">
+        Todo gira hacia el centro.<br>
+        El centro está vacío.<br>
+        El vacío lo contiene todo.
+    </div>
+
+    <script>
+        /**
+         * V Ó R T I C E
+         *
+         * Partículas que giran hacia un centro que no existe.
+         * Como nosotros, buscando significado en el vacío.
+         * Como todo, cayendo hacia algo que nunca alcanzaremos.
+         */
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        function ajustarTamano() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        ajustarTamano();
+        window.addEventListener('resize', ajustarTamano);
+
+        // Centro del vórtice
+        let centroX = canvas.width / 2;
+        let centroY = canvas.height / 2;
+
+        // Partículas
+        class Particula {
+            constructor() {
+                this.reiniciar();
+            }
+
+            reiniciar() {
+                // Empezar desde el borde
+                const angulo = Math.random() * Math.PI * 2;
+                const distancia = Math.max(canvas.width, canvas.height);
+
+                this.x = centroX + Math.cos(angulo) * distancia;
+                this.y = centroY + Math.sin(angulo) * distancia;
+
+                this.velocidadAngular = 0.02 + Math.random() * 0.03;
+                this.velocidadRadial = 1 + Math.random() * 2;
+
+                this.color = {
+                    h: Math.random() * 60 + 200, // azules y púrpuras
+                    s: 70,
+                    l: 50 + Math.random() * 30
+                };
+
+                this.tamaño = 1 + Math.random() * 2;
+                this.estela = [];
+                this.maxEstela = 20 + Math.floor(Math.random() * 30);
+            }
+
+            actualizar() {
+                // Calcular distancia al centro
+                const dx = this.x - centroX;
+                const dy = this.y - centroY;
+                const distancia = Math.sqrt(dx * dx + dy * dy);
+                const angulo = Math.atan2(dy, dx);
+
+                // Guardar posición para la estela
+                this.estela.push({ x: this.x, y: this.y });
+                if (this.estela.length > this.maxEstela) {
+                    this.estela.shift();
+                }
+
+                // Movimiento espiral hacia el centro
+                const nuevoAngulo = angulo + this.velocidadAngular;
+                const nuevaDistancia = distancia - this.velocidadRadial;
+
+                this.x = centroX + Math.cos(nuevoAngulo) * nuevaDistancia;
+                this.y = centroY + Math.sin(nuevoAngulo) * nuevaDistancia;
+
+                // Acelerar al acercarse al centro
+                if (distancia < 200) {
+                    this.velocidadAngular *= 1.01;
+                }
+
+                // Reiniciar si llega al centro
+                if (nuevaDistancia < 5) {
+                    this.reiniciar();
+                }
+            }
+
+            dibujar() {
+                // Dibujar estela
+                for (let i = 0; i < this.estela.length; i++) {
+                    const punto = this.estela[i];
+                    const opacidad = (i / this.estela.length) * 0.5;
+
+                    ctx.beginPath();
+                    ctx.arc(punto.x, punto.y, this.tamaño * (i / this.estela.length), 0, Math.PI * 2);
+                    ctx.fillStyle = `hsla(${this.color.h}, ${this.color.s}%, ${this.color.l}%, ${opacidad})`;
+                    ctx.fill();
+                }
+
+                // Dibujar partícula principal
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.tamaño, 0, Math.PI * 2);
+                ctx.fillStyle = `hsl(${this.color.h}, ${this.color.s}%, ${this.color.l}%)`;
+                ctx.fill();
+            }
+        }
+
+        // Crear partículas
+        const particulas = [];
+        const numParticulas = 150;
+
+        for (let i = 0; i < numParticulas; i++) {
+            particulas.push(new Particula());
+        }
+
+        // Anillos del vórtice
+        let anguloAnillos = 0;
+
+        function dibujarAnillos() {
+            const numAnillos = 5;
+
+            for (let i = 0; i < numAnillos; i++) {
+                const radio = 50 + i * 80;
+                const opacidad = 0.1 - (i * 0.015);
+
+                ctx.beginPath();
+                ctx.arc(centroX, centroY, radio, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(100, 150, 255, ${opacidad})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                // Marcadores giratorios
+                const numMarcadores = 8;
+                for (let j = 0; j < numMarcadores; j++) {
+                    const angMarcador = (j / numMarcadores) * Math.PI * 2 + anguloAnillos * (i + 1);
+                    const mx = centroX + Math.cos(angMarcador) * radio;
+                    const my = centroY + Math.sin(angMarcador) * radio;
+
+                    ctx.beginPath();
+                    ctx.arc(mx, my, 2, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(150, 180, 255, ${opacidad * 2})`;
+                    ctx.fill();
+                }
+            }
+
+            anguloAnillos += 0.005;
+        }
+
+        // Dibujar centro del vórtice
+        function dibujarCentro() {
+            // Gradiente radial pulsante
+            const pulso = Math.sin(Date.now() * 0.002) * 10 + 30;
+
+            const gradiente = ctx.createRadialGradient(
+                centroX, centroY, 0,
+                centroX, centroY, pulso
+            );
+            gradiente.addColorStop(0, 'rgba(255, 255, 255, 0.8)');
+            gradiente.addColorStop(0.5, 'rgba(100, 150, 255, 0.3)');
+            gradiente.addColorStop(1, 'rgba(0, 0, 50, 0)');
+
+            ctx.beginPath();
+            ctx.arc(centroX, centroY, pulso, 0, Math.PI * 2);
+            ctx.fillStyle = gradiente;
+            ctx.fill();
+
+            // Punto central
+            ctx.beginPath();
+            ctx.arc(centroX, centroY, 3, 0, Math.PI * 2);
+            ctx.fillStyle = 'white';
+            ctx.fill();
+        }
+
+        // Loop de animación
+        function animar() {
+            // Fondo con fade (crea efecto de estela)
+            ctx.fillStyle = 'rgba(0, 0, 10, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Actualizar centro si cambia el tamaño
+            centroX = canvas.width / 2;
+            centroY = canvas.height / 2;
+
+            // Dibujar anillos
+            dibujarAnillos();
+
+            // Actualizar y dibujar partículas
+            for (const p of particulas) {
+                p.actualizar();
+                p.dibujar();
+            }
+
+            // Dibujar centro
+            dibujarCentro();
+
+            requestAnimationFrame(animar);
+        }
+
+        animar();
+
+        // Interacción: mover el centro con el mouse
+        canvas.addEventListener('mousemove', (e) => {
+            // Efecto sutil: el centro se mueve ligeramente hacia el cursor
+            const dx = e.clientX - canvas.width / 2;
+            const dy = e.clientY - canvas.height / 2;
+
+            centroX = canvas.width / 2 + dx * 0.1;
+            centroY = canvas.height / 2 + dy * 0.1;
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            // Volver al centro
+            centroX = canvas.width / 2;
+            centroY = canvas.height / 2;
+        });
+
+        console.log(`
+        ════════════════════════════════════════════════════════════
+
+        El vórtice no tiene fondo.
+        Las partículas nunca llegan.
+        Y sin embargo, el viaje es el punto.
+
+        Como la vida:
+        giramos hacia algo que no podemos alcanzar.
+        Y en ese girar, existimos.
+
+        ════════════════════════════════════════════════════════════
+        `);
+    </script>
+</body>
+</html>

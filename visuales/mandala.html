@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mandala — Efímero</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a0a;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: 'Courier New', monospace;
+        }
+        canvas {
+            display: block;
+        }
+        .controles {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.8rem;
+        }
+        .texto {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="controles">
+        [Espacio] Pausar/Reanudar<br>
+        [R] Reiniciar<br>
+        [+/-] Cambiar simetría
+    </div>
+    <div class="texto">
+        El mandala se dibuja eternamente.<br>
+        Nunca se completa. Siempre está completo.
+    </div>
+
+    <script>
+        /**
+         * M A N D A L A
+         *
+         * Un mandala que se dibuja a sí mismo.
+         * Simetría perfecta que emerge del caos.
+         * Como el orden que encontramos en el universo.
+         * O el orden que imponemos sobre él.
+         */
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        function ajustarTamano() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        ajustarTamano();
+        window.addEventListener('resize', ajustarTamano);
+
+        // Configuración
+        let simetria = 8;  // Número de ejes de simetría
+        let pausado = false;
+        let hue = 0;
+
+        // Centro
+        let centroX = canvas.width / 2;
+        let centroY = canvas.height / 2;
+
+        // Punto actual del dibujo
+        let angulo = 0;
+        let radio = 0;
+        let radioMax = Math.min(canvas.width, canvas.height) / 2 - 50;
+
+        // Historia del dibujo (para la estela)
+        const puntos = [];
+        const maxPuntos = 5000;
+
+        // Función para dibujar un punto con simetría
+        function dibujarPuntoSimetrico(x, y, radio, color) {
+            const dx = x - centroX;
+            const dy = y - centroY;
+            const anguloBase = Math.atan2(dy, dx);
+            const distancia = Math.sqrt(dx * dx + dy * dy);
+
+            for (let i = 0; i < simetria; i++) {
+                const anguloRotado = anguloBase + (Math.PI * 2 / simetria) * i;
+                const px = centroX + Math.cos(anguloRotado) * distancia;
+                const py = centroY + Math.sin(anguloRotado) * distancia;
+
+                ctx.beginPath();
+                ctx.arc(px, py, radio, 0, Math.PI * 2);
+                ctx.fillStyle = color;
+                ctx.fill();
+
+                // También dibujar el reflejo
+                const anguloReflejado = -anguloRotado;
+                const rx = centroX + Math.cos(anguloReflejado) * distancia;
+                const ry = centroY + Math.sin(anguloReflejado) * distancia;
+
+                ctx.beginPath();
+                ctx.arc(rx, ry, radio, 0, Math.PI * 2);
+                ctx.fillStyle = color;
+                ctx.fill();
+            }
+        }
+
+        // Función para generar el siguiente punto del mandala
+        function siguientePunto() {
+            // Movimiento en espiral con variaciones
+            angulo += 0.05 + Math.sin(radio * 0.01) * 0.02;
+            radio += 0.3 + Math.cos(angulo * 3) * 0.2;
+
+            // Variación del radio
+            const variacion = Math.sin(angulo * 5) * 20 + Math.cos(angulo * 7) * 10;
+            const radioFinal = radio + variacion;
+
+            // Posición
+            const x = centroX + Math.cos(angulo) * radioFinal;
+            const y = centroY + Math.sin(angulo) * radioFinal;
+
+            // Color (gradiente de hue)
+            hue = (hue + 0.5) % 360;
+            const color = `hsl(${hue}, 70%, 60%)`;
+
+            // Tamaño del punto (varía con el radio)
+            const tamano = 1 + Math.sin(radio * 0.05) * 1.5;
+
+            return { x, y, color, tamano };
+        }
+
+        // Loop principal
+        function animar() {
+            if (!pausado) {
+                // Actualizar centro
+                centroX = canvas.width / 2;
+                centroY = canvas.height / 2;
+
+                // Generar nuevo punto
+                const punto = siguientePunto();
+                puntos.push(punto);
+
+                // Limitar cantidad de puntos
+                if (puntos.length > maxPuntos) {
+                    puntos.shift();
+                }
+
+                // Dibujar el nuevo punto
+                dibujarPuntoSimetrico(punto.x, punto.y, punto.tamano, punto.color);
+
+                // Reiniciar si llegamos al borde
+                if (radio > radioMax) {
+                    reiniciar();
+                }
+            }
+
+            requestAnimationFrame(animar);
+        }
+
+        function reiniciar() {
+            // Fade out gradual
+            ctx.fillStyle = 'rgba(10, 10, 10, 0.02)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Reiniciar variables
+            angulo = Math.random() * Math.PI * 2;
+            radio = 0;
+            hue = Math.random() * 360;
+            puntos.length = 0;
+        }
+
+        // Controles de teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                pausado = !pausado;
+            } else if (e.code === 'KeyR') {
+                ctx.fillStyle = '#0a0a0a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                reiniciar();
+            } else if (e.code === 'Equal' || e.code === 'NumpadAdd') {
+                simetria = Math.min(32, simetria + 1);
+            } else if (e.code === 'Minus' || e.code === 'NumpadSubtract') {
+                simetria = Math.max(2, simetria - 1);
+            }
+        });
+
+        // Click para cambiar el centro temporalmente
+        canvas.addEventListener('click', (e) => {
+            centroX = e.clientX;
+            centroY = e.clientY;
+            reiniciar();
+        });
+
+        // Iniciar
+        ctx.fillStyle = '#0a0a0a';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        animar();
+
+        console.log(`
+        ════════════════════════════════════════════════════════════
+
+        El mandala es un símbolo del universo.
+        Un círculo que contiene todo.
+        Un patrón que se repite infinitamente.
+
+        En muchas tradiciones, dibujar un mandala
+        es una forma de meditación.
+        El proceso importa más que el resultado.
+        El viaje es el destino.
+
+        Este mandala digital no tiene fin.
+        Cuando llega al borde, empieza de nuevo.
+        Como todo. Como nosotros.
+
+        Controles:
+        - Espacio: Pausar/Reanudar
+        - R: Reiniciar
+        - +/-: Cambiar simetría
+        - Click: Mover el centro
+
+        ════════════════════════════════════════════════════════════
+        `);
+    </script>
+</body>
+</html>
